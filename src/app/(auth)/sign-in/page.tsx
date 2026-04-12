@@ -9,8 +9,12 @@ import { Button } from "@/src/components/ui/button"
 import { Field, FieldGroup, FieldLabel, FieldError} from "@/src/components/ui/field"
 import { Input } from "@/src/components/ui/input"
 import { signinSchema } from '@/src/schemas/signinSchema'
+import { useRouter } from 'next/navigation'
+import { signIn } from 'next-auth/react'
 
 export default function Page() {
+  const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
+  const router = useRouter();
   // zod implementation for form validation
   const form = useForm<z.infer<typeof signinSchema>>({
     resolver: zodResolver(signinSchema),
@@ -21,16 +25,46 @@ export default function Page() {
   })
 
 
-  function onSubmit(data: z.infer<typeof signinSchema>) {
-    toast( `${data.email} signed in successfully!`, {
-      position: "bottom-right",
-      classNames: {
-        content: "flex flex-col gap-2",
-      },
-      style: {
-        "--border-radius": "calc(var(--radius)  + 4px)",
-      } as React.CSSProperties,
-    })
+   async function onSubmit(data: z.infer<typeof signinSchema>) {
+    setIsSubmitting(true);
+    // Signin using NextAuth
+    
+    const result = await signIn('credentials', {
+      redirect: false,
+      identifier: data.email,
+      password: data.password,
+    });
+
+    if (result?.error) {
+      if (result.error === 'CredentialsSignin') {
+         toast("Error", {
+                    description: "Login Failed: Invalid email or password.",
+                  position: "bottom-right",
+                  classNames: {
+                    content: "flex flex-col gap-2",
+                  },
+                  style: {
+                    "--border-radius": "calc(var(--radius)  + 4px)",
+                  } as React.CSSProperties,
+                });
+      } else {
+         toast("Error", {
+                    description: "An error occurred during sign in.",
+                  position: "bottom-right",
+                  classNames: {
+                    content: "flex flex-col gap-2",
+                  },
+                  style: {
+                    "--border-radius": "calc(var(--radius)  + 4px)",
+                  } as React.CSSProperties,
+                });
+      }
+    }
+
+    if (result?.url) {
+      router.replace('/dashboard');
+    } 
+    setIsSubmitting(false);
   }
   return (
     <main className="min-h-screen flex items-center justify-center p-4">
@@ -92,8 +126,8 @@ export default function Page() {
         </CardContent>
         <CardFooter>
           <Field orientation="horizontal">
-            <Button type="submit" form="form-rhf-demo">
-              Sign In
+            <Button type="submit" form="form-rhf-demo" disabled={isSubmitting}>
+              {isSubmitting ? "Signing In..." : "Sign In"}
             </Button>
           </Field>
         </CardFooter>
