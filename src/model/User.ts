@@ -1,5 +1,4 @@
-import { match } from "assert";
-import mongoose, {Document, Mongoose, Schema} from "mongoose";
+import mongoose, { Document, Schema } from "mongoose";
 
 
 export interface Message extends Document {
@@ -38,6 +37,6 @@ const UserSchema: Schema = new Schema({
     isVerified: {type: Boolean, default: false}
 })
 
-const UserModal = (mongoose.models.user as mongoose.Model<User>) || mongoose.model<User>("User", UserSchema) 
+const UserModal = (mongoose.models.User as mongoose.Model<User>) || mongoose.model<User>("User", UserSchema)
 
 export default UserModal;
