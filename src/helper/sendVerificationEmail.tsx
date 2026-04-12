@@ -1,12 +1,13 @@
-import {resend} from '../lib/resend.js';
-import VerificationEmail  from '../email/verificationEmail.js';
-import { ApiResponse } from '../types/ApiResponse.js';
+import {resend} from '@/src/lib/resend';
+import VerificationEmail  from '@/src/email/verificationEmail';
+import { ApiResponse } from '@/src/types/ApiResponse';
 
 
 export async function sendVerificationEmail(
     email:string, 
     username: string, 
     verificationCode: string): Promise<ApiResponse> {
+      console.log(`Preparing to send verification email to ${email} with code ${verificationCode}`);
   try {
     await resend.emails.send({
       from: 'onboarding@resend.dev',
