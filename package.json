@@ -11,6 +11,7 @@
   "dependencies": {
     "@ai-sdk/google": "^3.0.62",
     "@ai-sdk/react": "^3.0.160",
+    "@emailjs/nodejs": "^5.0.2",
     "@hookform/resolvers": "^5.2.2",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.0.6",
