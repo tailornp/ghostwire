@@ -17,14 +17,28 @@ export async function GET(request: Request) {
   }
   const user: User = session.user;
     const userId = new mongoose.Types.ObjectId(user._id);
+    console.log(`Fetching messages for user ID: ${userId}`);
 
   try {
     const foundUser = await UserModel.aggregate([
       { $match: { _id: userId } },
-      { $unwind: '$messages' },
+      { $unwind: { path: '$messages', preserveNullAndEmptyArrays: true } },
       { $sort: { 'messages.createdAt': -1 } },
-      { $group: { _id: '$_id', messages: { $push: '$messages' } } }
+      { $group: { _id: '$_id', messages: { $push: '$messages' } } },
+      {
+        $project: {
+          messages: {
+            $filter: {
+              input: '$messages',
+              as: 'message',
+              cond: { $ne: ['$$message', null] },
+            },
+          },
+        },
+      },
     ]);
+
+    console.log('Found user with messages:', foundUser);
 
     if (!foundUser || foundUser.length === 0) {
       return Response.json(

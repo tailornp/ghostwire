@@ -11,6 +11,7 @@ import { Input } from "@/src/components/ui/input"
 import { signinSchema } from '@/src/schemas/signinSchema'
 import { useRouter } from 'next/navigation'
 import { signIn } from 'next-auth/react'
+import Link from 'next/link'
 
 export default function Page() {
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
@@ -67,7 +68,7 @@ export default function Page() {
     setIsSubmitting(false);
   }
   return (
-    <main className="min-h-screen flex items-center justify-center p-4">
+    <main className="min-h-screen flex flex-col items-center justify-center gap-4 p-4">
       <Card className="w-full sm:max-w-md">
         <CardHeader>
           <CardTitle>Sign In</CardTitle>
@@ -132,6 +133,9 @@ export default function Page() {
           </Field>
         </CardFooter>
       </Card>
+      <Link href="/sign-up" className="text-sm text-muted-foreground hover:text-foreground">
+        Do not have an account? Sign Up
+      </Link>
     </main>
   )
 }

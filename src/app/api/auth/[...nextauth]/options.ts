@@ -16,12 +16,9 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials: any): Promise<any> {
         await dbConnect();
         try {
-          const user = await User.findOne({
-            $or: [
-              { email: credentials.identifier },
-              { username: credentials.identifier },
-            ],
-          });
+          const user = await User.findOne(
+              { email: credentials.identifier }
+          );
           if (!user) {
             throw new Error('No user found with this email');
           }
